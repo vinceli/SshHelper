@@ -25,15 +25,15 @@ export function AppShell(): React.ReactElement {
   return (
     <div className="flex h-screen w-screen overflow-hidden">
       {/* Left Sidebar */}
-      <Sidebar 
-        onNewConnection={() => setShowConnectForm(true)} 
+      <Sidebar
+        onNewConnection={() => setShowConnectForm(true)}
         onManageCommands={() => setShowCommandManager(true)}
       />
 
       {/* Main Content */}
       <div className="flex flex-1 flex-col min-w-0">
-        {/* Tab Bar */}
-        {tabs.length > 0 && <TabBar />}
+        {/* Tab Bar - only show when multiple tabs */}
+        {tabs.length > 1 && <TabBar />}
 
         {/* Terminal or Welcome */}
         <div className="flex-1 relative">
@@ -68,41 +68,59 @@ function WelcomeScreen({
 }): React.ReactElement {
   const { t } = useTranslation()
   return (
-    <div className="flex flex-col items-center justify-center h-full" style={{ padding: '60px', gap: '40px' }}>
-      <div className="text-center flex flex-col" style={{ gap: '16px' }}>
+    <div
+      className="flex flex-col items-center justify-center h-full"
+      style={{
+        padding: '60px',
+        gap: '36px',
+        background: 'radial-gradient(ellipse at center, rgba(99,102,241,0.04) 0%, transparent 65%)'
+      }}
+    >
+      {/* Terminal Icon */}
+      <div
+        className="flex items-center justify-center rounded-2xl"
+        style={{
+          width: '72px',
+          height: '72px',
+          background: 'rgba(99,102,241,0.1)',
+          border: '1px solid rgba(99,102,241,0.15)',
+          fontSize: '32px',
+          color: 'var(--accent)'
+        }}
+      >
+        &gt;_
+      </div>
+
+      <div className="text-center flex flex-col" style={{ gap: '12px' }}>
         <h1
           className="font-black tracking-tight"
-          style={{ color: 'var(--text-primary)', fontSize: '64px', lineHeight: '1.1' }}
+          style={{ color: 'var(--text-primary)', fontSize: '56px', lineHeight: '1.1' }}
         >
           {t('welcome.title')}
         </h1>
-        <p className="text-xl font-medium opacity-60" style={{ color: 'var(--text-secondary)' }}>
+        <p className="text-lg font-medium" style={{ color: 'var(--text-secondary)', opacity: 0.5 }}>
           {t('welcome.subtitle')}
         </p>
       </div>
+
       <button
         onClick={onConnect}
-        className="font-bold text-white transition-all cursor-pointer shadow-xl hover:brightness-110 active:scale-[0.98]"
-        style={{ 
-          background: 'var(--accent)', 
-          padding: '16px 40px', 
-          borderRadius: '16px', 
-          fontSize: '18px',
+        className="font-bold text-white transition-all cursor-pointer hover:brightness-110 active:scale-[0.98]"
+        style={{
+          background: 'var(--accent)',
+          padding: '14px 36px',
+          borderRadius: '12px',
+          fontSize: '15px',
           border: 'none',
-          letterSpacing: '0.05em'
+          boxShadow: '0 4px 20px rgba(99,102,241,0.25)'
         }}
-        onMouseEnter={(e) =>
-          (e.currentTarget.style.transform = 'translateY(-2px)')
-        }
-        onMouseLeave={(e) =>
-          (e.currentTarget.style.transform = 'translateY(0)')
-        }
       >
         {t('welcome.newConnection')}
       </button>
+
       <div
-        className="text-sm text-center leading-[2.5] font-bold uppercase tracking-[0.3em]"
-        style={{ color: 'var(--text-muted)', marginTop: '20px', opacity: 0.3 }}
+        className="text-xs text-center leading-[2.2] font-bold uppercase tracking-[0.25em]"
+        style={{ color: 'var(--text-muted)', marginTop: '12px', opacity: 0.2 }}
       >
         <p>{t('welcome.shortcutNew')}</p>
         <p>{t('welcome.shortcutTab')}</p>

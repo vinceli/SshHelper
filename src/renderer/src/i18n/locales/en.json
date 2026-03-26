@@ -71,7 +71,10 @@
     "importSuccess": "Configuration imported successfully!",
     "exportFailed": "Export failed: {{error}}",
     "importFailed": "Import failed: {{error}}",
-    "importDecryptionFailed": "Decryption failed or invalid password"
+    "importDecryptionFailed": "Decryption failed or invalid password",
+    "typeCommon": "Common",
+    "typeHistory": "History",
+    "typePostConnect": "Post-Connect"
   },
   "passwordModal": {
     "exportTitle": "Encrypt & Export",
@@ -79,6 +82,17 @@
     "importTitle": "Decrypt & Import",
     "importDesc": "Enter the password to decrypt the configuration file.",
     "placeholder": "Enter password"
+  },
+  "commandSidebar": {
+    "title": "Command Manager",
+    "filterDefault": "Default",
+    "filterCommon": "Common",
+    "filterHistory": "History",
+    "filterAll": "All"
+  },
+  "terminal": {
+    "hideCommands": "Hide Commands",
+    "showCommands": "Show Commands"
   },
   "welcome": {
     "title": "SSH Helper",

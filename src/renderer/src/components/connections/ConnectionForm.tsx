@@ -1,7 +1,6 @@
-import { useState, useMemo } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useConnectionStore } from '../../stores/connectionStore'
-import { useCommandStore } from '../../stores/commandStore'
 import { AuthMethod, SshConnectParams } from '../../../../shared/models'
 
 interface ConnectionFormProps {
@@ -15,8 +14,7 @@ export function ConnectionForm({ onClose }: ConnectionFormProps): React.ReactEle
   const error = useConnectionStore(state => state.error)
   const clearError = useConnectionStore(state => state.clearError)
   const saveConnection = useConnectionStore(state => state.saveConnection)
-  
-  const groups = useCommandStore(state => state.groups)
+
   const [host, setHost] = useState('')
   const [port, setPort] = useState('22')
   const [username, setUsername] = useState('')
@@ -26,13 +24,6 @@ export function ConnectionForm({ onClose }: ConnectionFormProps): React.ReactEle
   const [passphrase, setPassphrase] = useState('')
   const [remarks, setRemarks] = useState('')
   const [shouldSave, setShouldSave] = useState(true)
-  const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null)
-  const [showPicker, setShowPicker] = useState<'common' | 'history' | null>(null)
-
-  const selectedGroup = useMemo(() => 
-    groups.find(g => g.id === selectedGroupId),
-    [groups, selectedGroupId]
-  )
 
   const handleSubmit = async (e: React.FormEvent): Promise<void> => {
     e.preventDefault()
@@ -43,8 +34,7 @@ export function ConnectionForm({ onClose }: ConnectionFormProps): React.ReactEle
       port: parseInt(port, 10),
       username,
       authMethod,
-      remarks,
-      initialGroupId: selectedGroupId || undefined
+      remarks
     }
 
     if (authMethod === 'password') {
@@ -67,55 +57,65 @@ export function ConnectionForm({ onClose }: ConnectionFormProps): React.ReactEle
   }
 
   const inputStyle = {
-    background: 'var(--bg-surface)',
+    background: 'var(--bg-secondary)',
     borderColor: 'var(--border)',
     color: 'var(--text-primary)'
   }
 
+  const labelStyle = {
+    color: 'var(--text-secondary)',
+    fontSize: '13px',
+    fontWeight: 600,
+    marginBottom: '8px',
+    opacity: 0.8
+  } as const
+
   return (
-    <div 
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 transition-all" 
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 transition-all"
       onClick={onClose}
     >
-      <div 
-        className="relative w-full max-w-2xl shadow-22xl border flex flex-col overflow-hidden max-h-[90vh]"
+      <div
+        className="relative w-full max-w-lg flex flex-col overflow-hidden max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
-        style={{ 
-            background: 'var(--bg-surface)', 
-            borderColor: 'var(--border)',
-            padding: '24px',
-            borderRadius: '24px',
-            gap: '16px'
+        style={{
+          background: 'var(--bg-surface)',
+          borderRadius: '20px',
+          padding: '28px',
+          gap: '20px',
+          border: '1px solid var(--border)',
+          boxShadow: '0 0 80px rgba(99,102,241,0.06), 0 25px 50px rgba(0,0,0,0.5)'
         }}
       >
-        <div className="flex items-center justify-between pb-2 border-b" style={{ borderColor: 'var(--border)' }}>
+        {/* Header */}
+        <div className="flex items-center justify-between">
           <h2 className="text-xl font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
             {t('connection.newConnection')}
           </h2>
-          <button 
+          <button
             onClick={onClose}
-            className="p-1 hover:bg-white/10 rounded-full transition-colors cursor-pointer border-none text-xl"
-            style={{ color: 'var(--text-secondary)' }}
+            className="w-8 h-8 flex items-center justify-center hover:bg-white/10 rounded-full transition-colors cursor-pointer border-none text-lg"
+            style={{ color: 'var(--text-secondary)', background: 'transparent' }}
           >
             ✕
           </button>
         </div>
 
-        <form 
-          onSubmit={handleSubmit} 
-          className="flex-1 overflow-y-auto pr-2 custom-scrollbar" 
-          style={{ 
-            display: 'flex', 
-            flexDirection: 'column', 
-            gap: '20px',
+        <form
+          onSubmit={handleSubmit}
+          className="flex-1 overflow-y-auto custom-scrollbar"
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '18px',
             scrollbarWidth: 'thin',
-            paddingRight: '8px'
+            paddingRight: '4px'
           }}
         >
           {/* Host & Port */}
-          <div className="flex" style={{ gap: '16px' }}>
+          <div className="flex" style={{ gap: '12px' }}>
             <div className="flex-1">
-              <label className="block font-bold uppercase tracking-[0.2em]" style={{ color: 'var(--text-secondary)', fontSize: '10px', marginBottom: '6px', opacity: 0.7 }}>
+              <label className="block" style={labelStyle}>
                 {t('connection.host')}
               </label>
               <input
@@ -125,11 +125,11 @@ export function ConnectionForm({ onClose }: ConnectionFormProps): React.ReactEle
                 placeholder="192.168.1.1"
                 required
                 className="w-full border outline-none transition-all focus:ring-2 focus:ring-accent/30"
-                style={{ ...inputStyle, padding: '12px 16px', borderRadius: '10px', fontSize: '14px' }}
+                style={{ ...inputStyle, padding: '11px 14px', borderRadius: '10px', fontSize: '14px' }}
               />
             </div>
-            <div className="w-28">
-              <label className="block font-bold uppercase tracking-[0.2em]" style={{ color: 'var(--text-secondary)', fontSize: '10px', marginBottom: '6px', opacity: 0.7 }}>
+            <div className="w-24">
+              <label className="block" style={labelStyle}>
                 {t('connection.port')}
               </label>
               <input
@@ -137,14 +137,14 @@ export function ConnectionForm({ onClose }: ConnectionFormProps): React.ReactEle
                 value={port}
                 onChange={(e) => setPort(e.target.value)}
                 className="w-full border outline-none transition-all focus:ring-2 focus:ring-accent/30"
-                style={{ ...inputStyle, padding: '12px 16px', borderRadius: '10px', fontSize: '14px' }}
+                style={{ ...inputStyle, padding: '11px 14px', borderRadius: '10px', fontSize: '14px' }}
               />
             </div>
           </div>
 
           {/* Username */}
           <div>
-            <label className="block font-bold uppercase tracking-[0.2em]" style={{ color: 'var(--text-secondary)', fontSize: '10px', marginBottom: '6px', opacity: 0.7 }}>
+            <label className="block" style={labelStyle}>
               {t('connection.username')}
             </label>
             <input
@@ -154,13 +154,13 @@ export function ConnectionForm({ onClose }: ConnectionFormProps): React.ReactEle
               placeholder="root"
               required
               className="w-full border outline-none transition-all focus:ring-2 focus:ring-accent/30"
-              style={{ ...inputStyle, padding: '12px 16px', borderRadius: '10px', fontSize: '14px' }}
+              style={{ ...inputStyle, padding: '11px 14px', borderRadius: '10px', fontSize: '14px' }}
             />
           </div>
 
           {/* Remarks */}
           <div>
-            <label className="block font-bold uppercase tracking-[0.2em]" style={{ color: 'var(--text-secondary)', fontSize: '10px', marginBottom: '6px', opacity: 0.7 }}>
+            <label className="block" style={labelStyle}>
               {t('connection.remarks')}
             </label>
             <input
@@ -169,32 +169,41 @@ export function ConnectionForm({ onClose }: ConnectionFormProps): React.ReactEle
               onChange={(e) => setRemarks(e.target.value)}
               placeholder="Production Server"
               className="w-full border outline-none transition-all focus:ring-2 focus:ring-accent/30"
-              style={{ ...inputStyle, padding: '12px 16px', borderRadius: '10px', fontSize: '14px' }}
+              style={{ ...inputStyle, padding: '11px 14px', borderRadius: '10px', fontSize: '14px' }}
             />
           </div>
 
-          {/* Auth Method */}
+          {/* Auth Method - Segmented Control */}
           <div>
-            <label className="block font-bold uppercase tracking-[0.2em]" style={{ color: 'var(--text-secondary)', fontSize: '10px', marginBottom: '10px', opacity: 0.7 }}>
+            <label className="block" style={labelStyle}>
               {t('connection.authMethod')}
             </label>
-            <div className="grid grid-cols-3" style={{ gap: '8px' }}>
+            <div
+              className="grid grid-cols-3"
+              style={{
+                background: 'var(--bg-secondary)',
+                borderRadius: '10px',
+                padding: '4px',
+                gap: '4px'
+              }}
+            >
               {(['password', 'key', 'key+passphrase'] as AuthMethod[]).map((method) => (
                 <button
                   key={method}
                   type="button"
                   onClick={() => setAuthMethod(method)}
-                  className="font-bold uppercase tracking-widest cursor-pointer border transition-all"
+                  className="cursor-pointer transition-all"
                   style={{
-                    background: authMethod === method ? 'var(--accent)' : 'var(--bg-surface)',
+                    background: authMethod === method ? 'var(--accent)' : 'transparent',
                     color: authMethod === method ? '#fff' : 'var(--text-secondary)',
-                    borderColor: authMethod === method ? 'var(--accent)' : 'var(--border)',
-                    padding: '10px',
-                    borderRadius: '10px',
-                    fontSize: '9px'
+                    border: 'none',
+                    padding: '9px 8px',
+                    borderRadius: '8px',
+                    fontSize: '13px',
+                    fontWeight: 600
                   }}
                 >
-                  {method === 'password' ? t('connection.password') : method === 'key' ? t('connection.privateKey') : 'Key+Pass'}
+                  {method === 'password' ? t('connection.password') : method === 'key' ? t('connection.privateKey') : 'KEY+PASS'}
                 </button>
               ))}
             </div>
@@ -203,7 +212,7 @@ export function ConnectionForm({ onClose }: ConnectionFormProps): React.ReactEle
           {/* Auth Fields */}
           {authMethod === 'password' && (
             <div>
-              <label className="block font-bold uppercase tracking-[0.2em]" style={{ color: 'var(--text-secondary)', fontSize: '10px', marginBottom: '6px', opacity: 0.7 }}>
+              <label className="block" style={labelStyle}>
                 {t('connection.password')}
               </label>
               <input
@@ -211,15 +220,15 @@ export function ConnectionForm({ onClose }: ConnectionFormProps): React.ReactEle
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="w-full border outline-none transition-all focus:ring-2 focus:ring-accent/30"
-                style={{ ...inputStyle, padding: '12px 16px', borderRadius: '10px', fontSize: '14px' }}
+                style={{ ...inputStyle, padding: '11px 14px', borderRadius: '10px', fontSize: '14px' }}
               />
             </div>
           )}
 
           {(authMethod === 'key' || authMethod === 'key+passphrase') && (
-            <div className="flex flex-col" style={{ gap: '20px' }}>
+            <div className="flex flex-col" style={{ gap: '18px' }}>
               <div>
-                <label className="block font-bold uppercase tracking-[0.2em]" style={{ color: 'var(--text-secondary)', fontSize: '10px', marginBottom: '6px', opacity: 0.7 }}>
+                <label className="block" style={labelStyle}>
                   {t('connection.privateKeyPath')}
                 </label>
                 <input
@@ -228,12 +237,12 @@ export function ConnectionForm({ onClose }: ConnectionFormProps): React.ReactEle
                   onChange={(e) => setKeyPath(e.target.value)}
                   placeholder="C:\Users\you\.ssh\id_rsa"
                   className="w-full border outline-none transition-all focus:ring-2 focus:ring-accent/30"
-                  style={{ ...inputStyle, padding: '12px 16px', borderRadius: '10px', fontSize: '14px' }}
+                  style={{ ...inputStyle, padding: '11px 14px', borderRadius: '10px', fontSize: '14px' }}
                 />
               </div>
               {authMethod === 'key+passphrase' && (
                 <div>
-                  <label className="block font-bold uppercase tracking-[0.2em]" style={{ color: 'var(--text-secondary)', fontSize: '10px', marginBottom: '6px', opacity: 0.7 }}>
+                  <label className="block" style={labelStyle}>
                     {t('connection.passphrase')}
                   </label>
                   <input
@@ -241,7 +250,7 @@ export function ConnectionForm({ onClose }: ConnectionFormProps): React.ReactEle
                     value={passphrase}
                     onChange={(e) => setPassphrase(e.target.value)}
                     className="w-full border outline-none transition-all focus:ring-2 focus:ring-accent/30"
-                    style={{ ...inputStyle, padding: '12px 16px', borderRadius: '10px', fontSize: '14px' }}
+                    style={{ ...inputStyle, padding: '11px 14px', borderRadius: '10px', fontSize: '14px' }}
                   />
                 </div>
               )}
@@ -255,10 +264,10 @@ export function ConnectionForm({ onClose }: ConnectionFormProps): React.ReactEle
               id="save-conn"
               checked={shouldSave}
               onChange={(e) => setShouldSave(e.target.checked)}
-              className="border transition-all cursor-pointer"
+              className="cursor-pointer"
               style={{ accentColor: 'var(--accent)', width: '18px', height: '18px', borderRadius: '4px' }}
             />
-            <label htmlFor="save-conn" className="font-medium cursor-pointer" style={{ color: 'var(--text-primary)', fontSize: '13px', opacity: 0.9 }}>
+            <label htmlFor="save-conn" className="cursor-pointer" style={{ color: 'var(--text-primary)', fontSize: '13px', fontWeight: 500 }}>
               {t('connection.saveConnection')}
             </label>
           </div>
@@ -266,8 +275,15 @@ export function ConnectionForm({ onClose }: ConnectionFormProps): React.ReactEle
           {/* Error */}
           {error && (
             <div
-              className="font-medium"
-              style={{ background: 'rgba(239, 68, 68, 0.1)', color: 'var(--danger)', padding: '12px 16px', borderRadius: '10px', fontSize: '12px', border: '1px solid rgba(239, 68, 68, 0.2)' }}
+              style={{
+                background: 'rgba(239, 68, 68, 0.1)',
+                color: 'var(--danger)',
+                padding: '10px 14px',
+                borderRadius: '10px',
+                fontSize: '12px',
+                fontWeight: 500,
+                border: '1px solid rgba(239, 68, 68, 0.2)'
+              }}
             >
               {error}
             </div>
@@ -277,8 +293,16 @@ export function ConnectionForm({ onClose }: ConnectionFormProps): React.ReactEle
           <button
             type="submit"
             disabled={connecting}
-            className="w-full font-black text-white shadow-xl transition-all cursor-pointer disabled:opacity-50 hover:brightness-110 active:scale-[0.98]"
-            style={{ background: 'var(--accent)', border: 'none', padding: '12px', borderRadius: '10px', fontSize: '14px', marginTop: '4px', textTransform: 'uppercase', letterSpacing: '0.15em' }}
+            className="w-full text-white transition-all cursor-pointer disabled:opacity-50 hover:brightness-110 active:scale-[0.98]"
+            style={{
+              background: 'var(--accent)',
+              border: 'none',
+              padding: '13px',
+              borderRadius: '12px',
+              fontSize: '15px',
+              fontWeight: 700,
+              marginTop: '4px'
+            }}
           >
             {connecting ? t('connection.connecting') : t('connection.connect')}
           </button>

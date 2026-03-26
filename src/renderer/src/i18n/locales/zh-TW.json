@@ -71,7 +71,10 @@
     "importSuccess": "設定已成功匯入！",
     "exportFailed": "匯出失敗：{{error}}",
     "importFailed": "匯冊失敗：{{error}}",
-    "importDecryptionFailed": "解密失敗或密碼錯誤"
+    "importDecryptionFailed": "解密失敗或密碼錯誤",
+    "typeCommon": "常用",
+    "typeHistory": "歷史",
+    "typePostConnect": "連線後"
   },
   "passwordModal": {
     "exportTitle": "加密並匯出",
@@ -79,6 +82,17 @@
     "importTitle": "解密並匯入",
     "importDesc": "請輸入密碼以解密設定檔。",
     "placeholder": "請輸入密碼"
+  },
+  "commandSidebar": {
+    "title": "指令管理器",
+    "filterDefault": "預設",
+    "filterCommon": "常用",
+    "filterHistory": "歷史",
+    "filterAll": "全部"
+  },
+  "terminal": {
+    "hideCommands": "隱藏命令",
+    "showCommands": "顯示命令庫"
   },
   "welcome": {
     "title": "SSH Helper",

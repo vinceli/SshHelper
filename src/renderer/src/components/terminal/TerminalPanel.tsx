@@ -15,8 +15,8 @@ export function TerminalPanel({ sessionId }: TerminalPanelProps): React.ReactEle
   const termRef = useRef<HTMLDivElement>(null)
   const terminalRef = useRef<Terminal | null>(null)
   const fitAddonRef = useRef<FitAddon | null>(null)
-  
-  const tab = useConnectionStore((state) => 
+
+  const tab = useConnectionStore((state) =>
     state.tabs.find((t) => t.sessionId === sessionId)
   )
   const connection = tab?.info
@@ -31,15 +31,14 @@ export function TerminalPanel({ sessionId }: TerminalPanelProps): React.ReactEle
   useEffect(() => {
     if (connection?.status === 'connected' && connection.connectionId && !executedPostConnectRef.current) {
       executedPostConnectRef.current = true
-      
+
       const hostId = connection.connectionId
-      const postConnectGroups = groups.filter(g => 
+      const postConnectGroups = groups.filter(g =>
         g.type === 'post-connect' && g.hostIds.includes(hostId)
       )
       const groupIds = new Set(postConnectGroups.map(g => g.id))
       const postConnectCommands = commands.filter(c => groupIds.has(c.groupId))
-      
-      // Sort by group sort order then command sort order
+
       postConnectCommands.sort((a, b) => {
         const groupA = groups.find(g => g.id === a.groupId)
         const groupB = groups.find(g => g.id === b.groupId)
@@ -48,14 +47,13 @@ export function TerminalPanel({ sessionId }: TerminalPanelProps): React.ReactEle
         }
         return (a.sortOrder || 0) - (b.sortOrder || 0)
       })
-      
+
       postConnectCommands.forEach(cmd => {
         if (cmd.command) {
           setTimeout(() => {
             handleExecute(cmd.command!)
           }, cmd.executionDelayMs || 0)
         } else if (cmd.type === 'macro' && cmd.steps) {
-            // Basic macro support for post-connect
             let totalDelay = cmd.executionDelayMs || 0
             cmd.steps.forEach(step => {
                 setTimeout(() => {
@@ -115,12 +113,10 @@ export function TerminalPanel({ sessionId }: TerminalPanelProps): React.ReactEle
     terminalRef.current = terminal
     fitAddonRef.current = fitAddon
 
-    // Send terminal input to SSH session
     terminal.onData((data) => {
       window.electronAPI.ssh.sendData(sessionId, data)
     })
 
-    // Receive SSH output to terminal
     const unsubData = window.electronAPI.ssh.onData(
       (sid: string, data: string | Uint8Array) => {
         if (sid === sessionId) {
@@ -129,24 +125,20 @@ export function TerminalPanel({ sessionId }: TerminalPanelProps): React.ReactEle
       }
     )
 
-    // Handle terminal resize
     terminal.onResize(({ cols, rows }) => {
       window.electronAPI.ssh.resize(sessionId, cols, rows)
     })
 
-    // Fit on window resize
     const handleResize = (): void => {
       fitAddon.fit()
     }
     window.addEventListener('resize', handleResize)
 
-    // ResizeObserver for container size changes
     const resizeObserver = new ResizeObserver(() => {
       fitAddon.fit()
     })
     resizeObserver.observe(termRef.current)
 
-    // Focus terminal
     terminal.focus()
 
     return () => {
@@ -159,35 +151,55 @@ export function TerminalPanel({ sessionId }: TerminalPanelProps): React.ReactEle
 
 
   const [showSidebar, setShowSidebar] = React.useState(true)
-  const { closeTab } = useConnectionStore()
+  const { closeTab, setActiveTab } = useConnectionStore()
   const { t } = useTranslation()
 
   return (
     <div className="flex flex-col w-full h-full overflow-hidden bg-[#1a1b2e]">
-      {/* Persistent Top Toolbar */}
-      <div 
-        className="flex items-center justify-between px-6 py-3 border-b shadow-sm z-30"
-        style={{ background: 'rgba(255,255,255,0.03)', borderColor: 'rgba(255,255,255,0.05)' }}
+      {/* Top Toolbar */}
+      <div
+        className="flex items-center justify-between px-5 py-2.5 z-30"
+        style={{ background: 'rgba(255,255,255,0.03)', borderBottom: '1px solid rgba(255,255,255,0.05)' }}
       >
-        <div className="flex items-center gap-4">
-          <span className="text-xs font-bold tracking-tight text-white opacity-40 uppercase">
+        <div className="flex items-center" style={{ gap: '12px' }}>
+          <button
+            onClick={() => setActiveTab('')}
+            className="flex items-center justify-center w-7 h-7 rounded-lg cursor-pointer transition-all hover:bg-white/10"
+            style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', fontSize: '14px' }}
+            title="Back"
+          >
+            ←
+          </button>
+          <span className="text-xs font-bold tracking-wide uppercase" style={{ color: 'var(--text-primary)', opacity: 0.5 }}>
             {connection?.username}@{connection?.host}
           </span>
-          <div className="h-4 w-[1px] bg-white/10" />
+          <div className="h-4 w-[1px]" style={{ background: 'rgba(255,255,255,0.1)' }} />
           <button
             onClick={() => setShowSidebar(!showSidebar)}
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border font-bold text-[10px] cursor-pointer shadow-sm transition-all ${showSidebar ? 'bg-accent/20 border-accent/40 text-accent ring-1 ring-accent/20' : 'bg-white/5 border-white/10 text-white hover:bg-white/10'}`}
+            className={`flex items-center px-3 py-1.5 rounded-lg font-bold text-[10px] cursor-pointer transition-all ${showSidebar ? 'shadow-sm' : ''}`}
+            style={{
+              gap: '6px',
+              background: showSidebar ? 'rgba(99,102,241,0.15)' : 'rgba(255,255,255,0.05)',
+              border: showSidebar ? '1px solid rgba(99,102,241,0.3)' : '1px solid rgba(255,255,255,0.08)',
+              color: showSidebar ? 'var(--accent)' : 'var(--text-secondary)'
+            }}
           >
-            <span className="text-sm">📋</span>
-            <span>{showSidebar ? '隱藏命令' : '顯示命令庫'}</span>
+            <span style={{ fontSize: '12px' }}>📋</span>
+            <span>{showSidebar ? t('terminal.hideCommands') : t('terminal.showCommands')}</span>
           </button>
         </div>
 
         <button
           onClick={() => closeTab(sessionId)}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-red-400/5 hover:bg-red-500/10 text-red-500 border border-red-500/20 font-bold text-[10px] cursor-pointer transition-colors"
+          className="flex items-center px-3 py-1.5 rounded-lg font-bold text-[10px] cursor-pointer transition-colors"
+          style={{
+            gap: '6px',
+            background: 'rgba(239,68,68,0.05)',
+            border: '1px solid rgba(239,68,68,0.15)',
+            color: 'var(--danger)'
+          }}
         >
-          <span className="text-sm">⏻</span>
+          <span style={{ fontSize: '12px' }}>⏻</span>
           <span>{t('connection.disconnect')}</span>
         </button>
       </div>
@@ -195,15 +207,15 @@ export function TerminalPanel({ sessionId }: TerminalPanelProps): React.ReactEle
       <div className="flex-1 flex w-full overflow-hidden relative">
         <div
           ref={termRef}
-          className="flex-1 h-full pl-6 pr-2 py-4"
+          className="flex-1 h-full pl-5 pr-2 py-3"
           style={{ background: '#1a1b2e' }}
         />
-        
+
         {showSidebar && (
-          <CommandSidebar 
-            hostId={connection?.connectionId} 
+          <CommandSidebar
+            hostId={connection?.connectionId}
             initialGroupId={initialGroupId}
-            onExecute={handleExecute} 
+            onExecute={handleExecute}
           />
         )}
       </div>
