@@ -59,9 +59,9 @@ class _CommandManagerSheetState extends State<CommandManagerSheet> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Row(
-            children: const [
-              Icon(Icons.terminal, color: Color(0xFFA78BFA), size: 18),
-              SizedBox(width: 10),
+            children: [
+              const Icon(Icons.terminal, color: Color(0xFFA78BFA), size: 18),
+              const SizedBox(width: 10),
               Text(
                 'Command Manager',
                 style: TextStyle(color: Colors.white, fontSize: AppTheme.s(20), fontWeight: FontWeight.bold),
@@ -83,15 +83,15 @@ class _CommandManagerSheetState extends State<CommandManagerSheet> {
       alignment: Alignment.centerLeft,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: const [
+        children: [
           Text(
             'ACTIVE SESSION',
             style: TextStyle(color: Colors.white24, fontSize: AppTheme.s(10), fontWeight: FontWeight.bold, letterSpacing: 1.1),
           ),
-          SizedBox(height: 4),
+          const SizedBox(height: 4),
           Text(
             'vince@192.168.1.195',
-            style: TextStyle(color: Color(0xFF81FFAD), fontSize: AppTheme.s(14), fontWeight: FontWeight.w600),
+            style: TextStyle(color: const Color(0xFF81FFAD), fontSize: AppTheme.s(14), fontWeight: FontWeight.w600),
           ),
         ],
       ),
@@ -109,9 +109,9 @@ class _CommandManagerSheetState extends State<CommandManagerSheet> {
         border: Border.all(color: Colors.white.withOpacity(0.05)),
       ),
       child: Row(
-        children: const [
-          Icon(Icons.search, color: Colors.white24, size: 18),
-          SizedBox(width: 12),
+        children: [
+          const Icon(Icons.search, color: Colors.white24, size: 18),
+          const SizedBox(width: 12),
           Text('Search saved commands...', style: TextStyle(color: Colors.white24, fontSize: AppTheme.s(14))),
         ],
       ),
@@ -259,8 +259,8 @@ class _CommandManagerSheetState extends State<CommandManagerSheet> {
   Widget _buildBottomBar() {
     return Container(
       padding: EdgeInsets.only(left: 20, right: 20, bottom: MediaQuery.of(context).padding.bottom + 10, top: 10),
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: Colors.white05)),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: Colors.white.withOpacity(0.05))),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,

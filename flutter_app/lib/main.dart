@@ -1,5 +1,7 @@
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'screens/home_screen.dart';
+import 'stores/connection_store.dart';
 import 'stores/command_store.dart';
 import 'services/ssh_service.dart';
 
@@ -24,7 +26,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'SSH Terminal',
       theme: ThemeData(
-        fontFamily: 'JetBrainsMono',
+        // fontFamily: 'JetBrainsMono',
         colorScheme: ColorScheme.fromSeed(
           seedColor: const Color(0xFF676472),
           brightness: Brightness.dark,

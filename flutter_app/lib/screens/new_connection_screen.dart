@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/ssh_connection.dart';
-import '../stores/connection_store.dart';
+import '../../stores/connection_store.dart';
 import '../services/ssh_service.dart';
 import '../theme/app_theme.dart';
 
@@ -325,9 +325,9 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: const [
-            Icon(Icons.bolt, color: Colors.white, size: 20),
-            SizedBox(width: 8),
+          children: [
+            const Icon(Icons.bolt, color: Colors.white, size: 20),
+            const SizedBox(width: 8),
             Text(
               '連 線',
               style: TextStyle(color: Colors.white, fontSize: AppTheme.s(16), fontWeight: FontWeight.bold, letterSpacing: 2),

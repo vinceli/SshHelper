@@ -1,16 +1,18 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:xterm/xterm.dart';
 import '../../services/ssh_service.dart';
 import '../../theme/app_theme.dart';
 
-class TerminalView extends StatefulWidget {
-  const TerminalView({super.key});
+class SshTerminalView extends StatefulWidget {
+  const SshTerminalView({super.key});
 
   @override
-  State<TerminalView> createState() => _TerminalViewState();
+  State<SshTerminalView> createState() => _SshTerminalViewState();
 }
 
-class _TerminalViewState extends State<TerminalView> {
+class _SshTerminalViewState extends State<SshTerminalView> {
   final terminal = Terminal(maxLines: 10000);
   late final TerminalController terminalController;
 
@@ -26,7 +28,7 @@ class _TerminalViewState extends State<TerminalView> {
     });
 
     // Handle terminal input
-    terminal.onInput = (data) {
+    terminal.onOutput = (data) {
       sshService.write(data);
     };
   }
@@ -41,7 +43,7 @@ class _TerminalViewState extends State<TerminalView> {
         autofocus: true,
         backgroundOpacity: 0,
         textStyle: TerminalStyle(
-          fontFamily: 'JetBrainsMono',
+          // fontFamily: 'JetBrainsMono',
           fontSize: AppTheme.s(14),
         ),
       ),

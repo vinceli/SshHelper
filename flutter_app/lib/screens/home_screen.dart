@@ -82,7 +82,7 @@ class HomeScreen extends StatelessWidget {
       body: SafeArea(
         child: Stack(
           children: [
-            const TerminalView(),
+            const SshTerminalView(),
             // Floating trigger for Command Manager if we want, currently using Keyboard overlay in design
             // We can add a bottom bar or just auto-show it for demo purposes, or a floating action button
             Positioned(

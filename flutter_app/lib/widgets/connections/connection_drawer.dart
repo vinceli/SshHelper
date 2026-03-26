@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../stores/connection_store.dart';
-import '../services/ssh_service.dart';
-import '../screens/new_connection_screen.dart';
-import '../theme/app_theme.dart';
+import '../../stores/connection_store.dart';
+import '../../services/ssh_service.dart';
+import '../../screens/new_connection_screen.dart';
+import '../../theme/app_theme.dart';
 
 class ConnectionDrawer extends StatelessWidget {
   const ConnectionDrawer({super.key});
@@ -14,8 +14,8 @@ class ConnectionDrawer extends StatelessWidget {
       backgroundColor: const Color(0xFF0F0B21),
       child: Column(
         children: [
-          const DrawerHeader(
-            decoration: BoxDecoration(color: Color(0xFF1E1B4B)),
+          DrawerHeader(
+            decoration: const BoxDecoration(color: Color(0xFF1E1B4B)),
             child: Center(
               child: Text(
                 'Connections',
