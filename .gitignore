@@ -4,3 +4,7 @@ dist/
 *.env
 *.pem
 *.key
+dev-app-data/
+.gitignore
+electron-builder.yml
+.claude/settings.local.json

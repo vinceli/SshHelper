@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../services/ssh_service.dart';
+import '../../stores/connection_store.dart';
+import '../../stores/command_store.dart';
+import '../../models/command.dart';
 import '../../theme/app_theme.dart';
 
 class CommandManagerSheet extends StatefulWidget {
@@ -11,7 +14,19 @@ class CommandManagerSheet extends StatefulWidget {
 }
 
 class _CommandManagerSheetState extends State<CommandManagerSheet> {
-  String _activeTab = 'All Commands';
+  String? _selectedGroupId;
+
+  @override
+  void initState() {
+    super.initState();
+    // Use first group if available
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final commandStore = Provider.of<CommandStore>(context, listen: false);
+      if (commandStore.groups.isNotEmpty) {
+        setState(() => _selectedGroupId = commandStore.groups.first.id);
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -78,23 +93,28 @@ class _CommandManagerSheetState extends State<CommandManagerSheet> {
   }
 
   Widget _buildActiveSessionInfo() {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-      alignment: Alignment.centerLeft,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'ACTIVE SESSION',
-            style: TextStyle(color: Colors.white24, fontSize: AppTheme.s(10), fontWeight: FontWeight.bold, letterSpacing: 1.1),
+    return Consumer<ConnectionStore>(
+      builder: (context, store, child) {
+        final activeConn = store.activeConnection;
+        return Container(
+          margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+          alignment: Alignment.centerLeft,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'ACTIVE SESSION',
+                style: TextStyle(color: Colors.white24, fontSize: AppTheme.s(10), fontWeight: FontWeight.bold, letterSpacing: 1.1),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                activeConn != null ? '${activeConn.username}@${activeConn.host}' : 'NO ACTIVE SESSION',
+                style: TextStyle(color: const Color(0xFF81FFAD), fontSize: AppTheme.s(14), fontWeight: FontWeight.w600),
+              ),
+            ],
           ),
-          const SizedBox(height: 4),
-          Text(
-            'vince@192.168.1.195',
-            style: TextStyle(color: const Color(0xFF81FFAD), fontSize: AppTheme.s(14), fontWeight: FontWeight.w600),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -119,22 +139,32 @@ class _CommandManagerSheetState extends State<CommandManagerSheet> {
   }
 
   Widget _buildTabs() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8),
-      child: Row(
-        children: [
-          _buildTabItem('All Commands'),
-          const SizedBox(width: 8),
-          _buildTabItem('PAS Web'),
-        ],
-      ),
+    return Consumer<CommandStore>(
+      builder: (context, store, child) {
+        if (store.groups.isEmpty) return const SizedBox.shrink();
+        
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: store.groups.map((group) {
+                return Padding(
+                  padding: const EdgeInsets.only(right: 8.0),
+                  child: _buildTabItem(group.id, group.name),
+                );
+              }).toList(),
+            ),
+          ),
+        );
+      },
     );
   }
 
-  Widget _buildTabItem(String title) {
-    final isSelected = _activeTab == title;
+  Widget _buildTabItem(String id, String title) {
+    final isSelected = _selectedGroupId == id;
     return GestureDetector(
-      onTap: () => setState(() => _activeTab = title),
+      onTap: () => setState(() => _selectedGroupId = id),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
@@ -154,31 +184,47 @@ class _CommandManagerSheetState extends State<CommandManagerSheet> {
   }
 
   Widget _buildCommandList() {
-    return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-      children: [
-        _buildCommandCard(
-          icon: Icons.refresh,
-          iconColor: const Color(0xFFA78BFA),
-          title: 'Restart Service',
-          subtitle: 'PRODUCTION • NODE-01',
-          command: 'sh start.sh --env prod',
-        ),
-        _buildCommandCard(
-          icon: Icons.analytics_outlined,
-          iconColor: const Color(0xFF81FFAD),
-          title: 'Fetch System Logs',
-          subtitle: 'MONITORING • NODE-01',
-          command: 'journalctl -xe -u nginx',
-        ),
-        _buildCommandCard(
-          icon: Icons.cloud_download_outlined,
-          iconColor: const Color(0xFFF472B6),
-          title: 'Pull Latest Build',
-          subtitle: 'DEPLOYMENT • MAIN-API',
-          command: 'git pull origin main && npm install',
-        ),
-      ],
+    if (_selectedGroupId == null) {
+      return Center(
+        child: Text('No groups available', style: TextStyle(color: Colors.white24, fontSize: AppTheme.s(14))),
+      );
+    }
+
+    return Consumer<CommandStore>(
+      builder: (context, store, child) {
+        final groupCommands = store.getCommandsForGroup(_selectedGroupId!);
+        
+        if (groupCommands.isEmpty) {
+          return Center(
+            child: Text('No commands in this group', style: TextStyle(color: Colors.white24, fontSize: AppTheme.s(14))),
+          );
+        }
+
+        return ListView.builder(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+          itemCount: groupCommands.length,
+          itemBuilder: (context, index) {
+            final cmd = groupCommands[index];
+            return _buildCommandCard(
+              icon: cmd.type == CommandType.macro ? Icons.bolt : Icons.terminal,
+              iconColor: cmd.type == CommandType.macro ? const Color(0xFFF472B6) : const Color(0xFFA78BFA),
+              title: cmd.name,
+              subtitle: cmd.type == CommandType.macro ? 'MACRO' : 'SINGLE COMMAND',
+              commandSnippet: cmd.command ?? (cmd.steps?.isNotEmpty == true ? cmd.steps!.first.command : ''),
+              onExecute: () {
+                final sshService = Provider.of<SshService>(context, listen: false);
+                if (cmd.type == CommandType.macro && cmd.steps != null) {
+                  // TODO: Implement sequential execution in SshService
+                  sshService.executeMacro(cmd.steps!);
+                } else if (cmd.command != null) {
+                  sshService.write('${cmd.command}\n');
+                }
+                Navigator.pop(context);
+              },
+            );
+          },
+        );
+      },
     );
   }
 
@@ -187,7 +233,8 @@ class _CommandManagerSheetState extends State<CommandManagerSheet> {
     required Color iconColor,
     required String title,
     required String subtitle,
-    required String command,
+    required String commandSnippet,
+    required VoidCallback onExecute,
   }) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -236,16 +283,14 @@ class _CommandManagerSheetState extends State<CommandManagerSheet> {
               children: [
                 Expanded(
                   child: Text(
-                    command,
+                    commandSnippet,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: const Color(0xFF81FFAD), fontFamily: 'JetBrainsMono', fontSize: AppTheme.s(12)),
                   ),
                 ),
                 GestureDetector(
-                  onTap: () {
-                    final sshService = Provider.of<SshService>(context, listen: false);
-                    sshService.write('$command\n');
-                    Navigator.pop(context); // Close sheet on execute
-                  },
+                  onTap: onExecute,
                   child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 20),
                 ),
               ],
@@ -284,3 +329,4 @@ class _CommandManagerSheetState extends State<CommandManagerSheet> {
     );
   }
 }
+

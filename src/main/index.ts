@@ -4,6 +4,12 @@ import { is } from '@electron-toolkit/utils'
 import { SshConnectionManager } from './ssh'
 import { registerAllIpc } from './ipc'
 
+// In dev mode, use a project-local folder for userData so test data
+// is completely isolated from the production AppData and never packaged.
+if (is.dev) {
+  app.setPath('userData', join(__dirname, '../../dev-app-data'))
+}
+
 const sshManager = new SshConnectionManager()
 let mainWindow: BrowserWindow | null = null
 
